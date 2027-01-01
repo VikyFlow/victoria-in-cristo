@@ -13,3 +13,12 @@ pnpm-debug.log*
 
 coverage/
 .vite/
+
+dist-test/
+playwright-report/
+test-results/
+dist-cms-test/
+backups/
+*.dump
+dist-preview/
+dist-preview-genz/

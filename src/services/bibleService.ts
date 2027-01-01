@@ -1,5 +1,18 @@
-import { bibleBooks, bibleChapters, bibleVerses, readingPlans, verseNotes } from "../data/bibleMockData";
-import type { BibleBook, BibleChapter, BibleVerse, ReadingPlan, UserBibleState, VerseNote } from "../types/content";
+import {
+  bibleBooks,
+  bibleChapters,
+  bibleVerses,
+  readingPlans,
+  verseNotes,
+} from "../data/bibleMockData";
+import type {
+  BibleBook,
+  BibleChapter,
+  BibleVerse,
+  ReadingPlan,
+  UserBibleState,
+  VerseNote,
+} from "../types/content";
 import { parseAuthorizedBibleJson } from "./bibleImporter";
 import { readStorage, writeStorage } from "./storage";
 
@@ -23,12 +36,21 @@ const fallbackDataset: BibleDataset = {
 let loadedDataset: BibleDataset | null = null;
 
 export const bibleService = {
+  setServerDataset(dataset: BibleDataset) {
+    loadedDataset = { ...dataset, notes: dataset.notes ?? [] };
+  },
+  isLoaded() {
+    return loadedDataset !== null;
+  },
   getDataset(): BibleDataset {
-    const dataset = loadedDataset ?? readStorage<BibleDataset>(bibleKey, fallbackDataset);
+    const dataset =
+      loadedDataset ?? readStorage<BibleDataset>(bibleKey, fallbackDataset);
     return {
       ...dataset,
       books: dataset.books.map((book) => {
-        const fallbackBook = fallbackDataset.books.find((item) => item.id === book.id);
+        const fallbackBook = fallbackDataset.books.find(
+          (item) => item.id === book.id,
+        );
         return {
           ...book,
           chapterCount: book.chapterCount ?? fallbackBook?.chapterCount ?? 1,
@@ -37,10 +59,19 @@ export const bibleService = {
     };
   },
   async loadFullDataset() {
-    if (loadedDataset && loadedDataset.verses.length > fallbackDataset.verses.length) return loadedDataset;
+    if (
+      loadedDataset &&
+      loadedDataset.verses.length > fallbackDataset.verses.length
+    )
+      return loadedDataset;
     const response = await fetch("/data/bibleRiveduta.json");
     if (!response.ok) throw new Error("Unable to load Bible dataset");
-    const imported = await response.json() as { books: BibleBook[]; chapters: BibleChapter[]; verses: BibleVerse[]; verseNotes?: VerseNote[] };
+    const imported = (await response.json()) as {
+      books: BibleBook[];
+      chapters: BibleChapter[];
+      verses: BibleVerse[];
+      verseNotes?: VerseNote[];
+    };
     loadedDataset = {
       books: imported.books,
       chapters: imported.chapters,
@@ -51,7 +82,9 @@ export const bibleService = {
   },
   getBooks(testament?: "old" | "new") {
     const books = this.getDataset().books.sort((a, b) => a.order - b.order);
-    return testament ? books.filter((book) => book.testament === testament) : books;
+    return testament
+      ? books.filter((book) => book.testament === testament)
+      : books;
   },
   getBook(slug: string) {
     return this.getDataset().books.find((book) => book.slug === slug);
@@ -60,29 +93,47 @@ export const bibleService = {
     const dataset = this.getDataset();
     const book = dataset.books.find((item) => item.id === bookId);
     if (!book) return [];
-    const stored = dataset.chapters.filter((chapter) => chapter.bookId === bookId);
+    const stored = dataset.chapters.filter(
+      (chapter) => chapter.bookId === bookId,
+    );
     return Array.from({ length: book.chapterCount }, (_, index) => {
       const chapterNumber = index + 1;
-      return stored.find((chapter) => chapter.chapterNumber === chapterNumber) ?? {
-        id: `${bookId}-${chapterNumber}`,
-        bookId,
-        chapterNumber,
-        summary: "",
-      };
+      return (
+        stored.find((chapter) => chapter.chapterNumber === chapterNumber) ?? {
+          id: `${bookId}-${chapterNumber}`,
+          bookId,
+          chapterNumber,
+          summary: "",
+        }
+      );
     });
   },
   getChapter(bookId: string, chapterNumber: number) {
-    return this.getChapters(bookId).find((chapter) => chapter.chapterNumber === chapterNumber);
+    return this.getChapters(bookId).find(
+      (chapter) => chapter.chapterNumber === chapterNumber,
+    );
   },
   getVerses(bookId: string, chapterNumber?: number) {
-    return this.getDataset().verses
-      .filter((verse) => verse.bookId === bookId && (!chapterNumber || verse.chapterNumber === chapterNumber))
-      .sort((a, b) => a.chapterNumber - b.chapterNumber || a.verseNumber - b.verseNumber);
+    return this.getDataset()
+      .verses.filter(
+        (verse) =>
+          verse.bookId === bookId &&
+          (!chapterNumber || verse.chapterNumber === chapterNumber),
+      )
+      .sort(
+        (a, b) =>
+          a.chapterNumber - b.chapterNumber || a.verseNumber - b.verseNumber,
+      );
   },
   getVerse(bookSlug: string, chapterNumber: number, verseNumber: number) {
     const book = this.getBook(bookSlug);
     if (!book) return undefined;
-    return this.getDataset().verses.find((verse) => verse.bookId === book.id && verse.chapterNumber === chapterNumber && verse.verseNumber === verseNumber);
+    return this.getDataset().verses.find(
+      (verse) =>
+        verse.bookId === book.id &&
+        verse.chapterNumber === chapterNumber &&
+        verse.verseNumber === verseNumber,
+    );
   },
   getNote(verseId: string) {
     return this.getDataset().notes.find((note) => note.verseId === verseId);
@@ -93,12 +144,21 @@ export const bibleService = {
     const reference = parseReference(normalized);
     const dataset = this.getDataset();
     if (reference) {
-      const book = dataset.books.find((item) => item.name.toLowerCase().startsWith(reference.book));
-      return dataset.verses.filter((verse) => verse.bookId === book?.id && verse.chapterNumber === reference.chapter && (!reference.verse || verse.verseNumber === reference.verse));
+      const book = dataset.books.find((item) =>
+        item.name.toLowerCase().startsWith(reference.book),
+      );
+      return dataset.verses.filter(
+        (verse) =>
+          verse.bookId === book?.id &&
+          verse.chapterNumber === reference.chapter &&
+          (!reference.verse || verse.verseNumber === reference.verse),
+      );
     }
     return dataset.verses.filter((verse) => {
       const book = dataset.books.find((item) => item.id === verse.bookId);
-      return `${book?.name} ${verse.text} ${verse.themes.join(" ")}`.toLowerCase().includes(normalized);
+      return `${book?.name} ${verse.text} ${verse.themes.join(" ")}`
+        .toLowerCase()
+        .includes(normalized);
     });
   },
   getReadingPlans(): ReadingPlan[] {
@@ -106,7 +166,15 @@ export const bibleService = {
   },
   getUserState(userId: string): UserBibleState {
     const all = readStorage<Record<string, UserBibleState>>(bibleStateKey, {});
-    return all[userId] ?? { savedVerseIds: [], highlightedVerseIds: [], personalNotes: {}, readingProgress: {}, newsletterThemes: [] };
+    return (
+      all[userId] ?? {
+        savedVerseIds: [],
+        highlightedVerseIds: [],
+        personalNotes: {},
+        readingProgress: {},
+        newsletterThemes: [],
+      }
+    );
   },
   saveUserState(userId: string, state: UserBibleState) {
     const all = readStorage<Record<string, UserBibleState>>(bibleStateKey, {});

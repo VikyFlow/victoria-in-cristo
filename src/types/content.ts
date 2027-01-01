@@ -1,4 +1,4 @@
-export type ContentStatus = "draft" | "published";
+export type ContentStatus = "draft" | "published" | "archived";
 
 export type UserRole = "user" | "admin";
 
@@ -17,6 +17,8 @@ export interface User {
 
 export interface Article {
   id: string;
+  authorName?: string;
+  coverAlt?: string;
   title: string;
   slug: string;
   seoDescription: string;
@@ -71,6 +73,15 @@ export interface LearningPath {
 }
 
 export interface Video {
+  publishedAt?: string;
+  source?: "original" | "recommended";
+  channel?: string;
+  preacher?: string;
+  reflection?: string;
+  featured?: boolean;
+  relatedArticleIds?: string[];
+  playlist?: string;
+  status?: ContentStatus;
   id: string;
   title: string;
   category: string;
@@ -165,4 +176,27 @@ export interface UserBibleState {
   personalNotes: Record<string, string>;
   readingProgress: Record<string, number[]>;
   newsletterThemes: string[];
+}
+
+export interface EditorialEntry {
+  id: string;
+  kind: "question" | "testimony" | "path" | "reading-plan" | "action";
+  title: string;
+  slug: string;
+  summary: string;
+  content: string;
+  references: string[];
+  articleIds: string[];
+  videoIds: string[];
+  status: ContentStatus;
+  coverImage?: string;
+}
+export interface HomepageSettings {
+  title: string;
+  subtitle: string;
+  image: string;
+  imageAlt: string;
+  featuredArticleIds: string[];
+  featuredVideoIds: string[];
+  sections: { id: string; enabled: boolean }[];
 }

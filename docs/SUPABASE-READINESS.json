@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2027-01-01T23:34:39.761Z",
+  "readOnly": true,
+  "configuration": {
+    "configured": true,
+    "publicUrlValid": true,
+    "publicKeySource": "VITE_SUPABASE_ANON_KEY",
+    "publicKeyType": "legacy-anon",
+    "serverSecretPresent": false,
+    "databaseConnectionPresent": false,
+    "siteUrlPresent": false,
+    "problems": []
+  },
+  "network": {
+    "checked": true,
+    "projectDnsResolved": false,
+    "controlDnsResolved": true,
+    "errorCode": "ENOTFOUND"
+  },
+  "services": [],
+  "readyForPublicRead": false,
+  "readyForAdminValidation": false,
+  "managementAccessVerified": false,
+  "backupVerified": false,
+  "mutationPerformed": false,
+  "migrationStateVerified": false
+}

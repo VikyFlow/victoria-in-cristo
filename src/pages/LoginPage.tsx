@@ -1,45 +1,152 @@
-import { FormEvent, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useRef, useState, type FormEvent } from "react";
+import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
-
 export function LoginPage() {
   const { user, login, register } = useAuth();
-  const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [error, setError] = useState("");
-
-  if (user) return <Navigate to={user.role === "admin" ? "/admin" : "/area-utente"} replace />;
-
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  if (user)
+    return (
+      <Navigate
+        to={user.role === "admin" ? "/admin" : "/area-utente"}
+        replace
+      />
+    );
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
     setError("");
     const form = new FormData(event.currentTarget);
-    const email = String(form.get("email"));
-    const password = String(form.get("password"));
-    const ok = await (mode === "login" ? login(email, password) : register(String(form.get("name")), email, password));
-    if (!ok) {
-      setError(mode === "login" ? "Credenziali non valide." : "Email gia registrata.");
-      return;
+    try {
+      const ok = await (mode === "login"
+        ? login(String(form.get("email")).trim(), String(form.get("password")))
+        : register(
+            String(form.get("name")).trim(),
+            String(form.get("email")).trim(),
+            String(form.get("password")),
+          ));
+      if (!ok) {
+        setError(
+          mode === "login"
+            ? "Email o password non corrette."
+            : "Registrazione non completata. Controlla la tua email per confermare l’account.",
+        );
+        return;
+      }
+      // AuthProvider updates the profile; the role-aware redirect above uses that fresh state.
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Operazione non riuscita. Riprova più tardi.",
+      );
+    } finally {
+      pending.current = false;
+      setBusy(false);
     }
-    navigate(user?.role === "admin" ? "/admin" : "/area-utente");
   }
-
   return (
-    <section className="px-4 py-10 sm:px-6">
+    <section className="wrap section">
       <div className="mx-auto max-w-md">
-        <h1 className="font-display text-4xl font-black text-white">{mode === "login" ? "Accedi" : "Crea account"}</h1>
-        <p className="mt-3 text-sm leading-6 text-warm/65">Il sito resta pubblico. L'account serve solo per salvare preferiti, versetti e newsletter.</p>
-        <div className="mt-6 grid grid-cols-2 rounded-full border border-white/10 p-1">
-          <button onClick={() => setMode("login")} className={`rounded-full py-2 text-sm font-black ${mode === "login" ? "bg-gold text-deepblack" : "text-warm/60"}`}>Login</button>
-          <button onClick={() => setMode("register")} className={`rounded-full py-2 text-sm font-black ${mode === "register" ? "bg-gold text-deepblack" : "text-warm/60"}`}>Register</button>
+        <p className="eyebrow mb-4">Victoria in Cristo · Area personale</p>
+        <h1 className="section-title">
+          {mode === "login" ? "Accedi." : "Crea il tuo account."}
+        </h1>
+        <p className="mt-5 text-sm leading-7 muted">
+          I contenuti restano pubblici. Accedi per salvare le tue risorse; gli
+          amministratori possono gestire il sito dalla dashboard.
+        </p>
+        <div
+          className="mt-7 grid grid-cols-2 gap-2"
+          role="group"
+          aria-label="Scegli accesso o registrazione"
+        >
+          <button
+            disabled={busy}
+            onClick={() => {
+              setMode("login");
+              setError("");
+            }}
+            aria-pressed={mode === "login"}
+            className={`chip ${mode === "login" ? "active" : ""}`}
+          >
+            Accedi
+          </button>
+          <button
+            disabled={busy}
+            onClick={() => {
+              setMode("register");
+              setError("");
+            }}
+            aria-pressed={mode === "register"}
+            className={`chip ${mode === "register" ? "active" : ""}`}
+          >
+            Registrati
+          </button>
         </div>
-        <form onSubmit={submit} className="mt-5 grid gap-4 rounded-lg border border-white/10 bg-white/[0.05] p-5">
-          {mode === "register" ? <label className="grid gap-2 text-sm font-bold text-warm/80">Nome<input required name="name" className="rounded-lg border border-white/10 bg-deepblack px-4 py-3 text-white outline-none focus:border-gold" /></label> : null}
-          <label className="grid gap-2 text-sm font-bold text-warm/80">Email<input required type="email" name="email" className="rounded-lg border border-white/10 bg-deepblack px-4 py-3 text-white outline-none focus:border-gold" /></label>
-          <label className="grid gap-2 text-sm font-bold text-warm/80">Password<input required type="password" name="password" className="rounded-lg border border-white/10 bg-deepblack px-4 py-3 text-white outline-none focus:border-gold" /></label>
-          <button className="rounded-full bg-gold px-5 py-3 text-sm font-black text-deepblack hover:bg-warm">{mode === "login" ? "Entra" : "Registrati"}</button>
-          {error ? <p className="text-sm font-bold text-red-300">{error}</p> : null}
-          <p className="text-xs leading-5 text-warm/45">Demo admin: admin@demo.it / admin123</p>
+        <form
+          onSubmit={submit}
+          className="form-grid admin-panel mt-5"
+          aria-busy={busy}
+        >
+          <fieldset disabled={busy} className="form-grid">
+            {mode === "register" && (
+              <label>
+                Nome
+                <input
+                  required
+                  name="name"
+                  autoComplete="name"
+                  maxLength={150}
+                />
+              </label>
+            )}
+            <label>
+              Email
+              <input
+                required
+                type="email"
+                name="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                inputMode="email"
+                maxLength={254}
+              />
+            </label>
+            <label>
+              Password
+              <input
+                required
+                minLength={mode === "register" ? 8 : undefined}
+                type="password"
+                name="password"
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+              />
+            </label>
+            <button className="btn" disabled={busy}>
+              {busy ? "Attendi…" : mode === "login" ? "Entra" : "Crea account"}
+            </button>
+          </fieldset>
+          {busy && (
+            <p role="status" className="text-sm muted">
+              {mode === "login"
+                ? "Accesso in corso…"
+                : "Registrazione in corso…"}
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="error-message" style={{ margin: 0 }}>
+              {error}
+            </p>
+          )}
         </form>
       </div>
     </section>

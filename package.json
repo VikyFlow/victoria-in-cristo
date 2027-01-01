@@ -1,31 +1,51 @@
 {
-  "name": "non-sei-qui-per-caso",
+  "name": "victoria-in-cristo",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "dev": "vite --host 127.0.0.1",
+    "build": "npm run check:public-config && tsc -b && vite build --outDir dist/client && vite build --ssr src/entry-server.tsx --outDir dist/server",
     "convert:bible": "node scripts/convert-osis-to-bible-json.mjs ita-riveduta.osis.xml public/data/bibleRiveduta.json",
     "sync:videos": "node scripts/sync-youtube-videos.mjs",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:e2e": "npm run build:test && npm run build:cms-test && playwright test",
+    "build:test": "VITE_SUPABASE_PUBLISHABLE_KEY= VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= vite build --outDir dist-test/client && VITE_SUPABASE_PUBLISHABLE_KEY= VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= vite build --ssr src/entry-server.tsx --outDir dist-test/server",
+    "build:cms-test": "VITE_SUPABASE_PUBLISHABLE_KEY=fixture-public-key VITE_SUPABASE_URL=http://127.0.0.1:55321 VITE_SUPABASE_ANON_KEY=fixture-public-key vite build --outDir dist-cms-test/client && VITE_SUPABASE_PUBLISHABLE_KEY=fixture-public-key VITE_SUPABASE_URL=http://127.0.0.1:55321 VITE_SUPABASE_ANON_KEY=fixture-public-key vite build --ssr src/entry-server.tsx --outDir dist-cms-test/server",
+    "format": "prettier --write src server.mjs tests playwright.config.ts vite.config.ts",
+    "preview:demo": "VITE_SUPABASE_PUBLISHABLE_KEY= VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= BUILD_DIR=dist-preview-genz PORT=3000 node server.mjs",
+    "demo:content": "node scripts/export-demo-editorial.mjs",
+    "build:demo": "VITE_SUPABASE_PUBLISHABLE_KEY= VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= vite build --outDir dist-preview-genz/client && VITE_SUPABASE_PUBLISHABLE_KEY= VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= vite build --ssr src/entry-server.tsx --outDir dist-preview-genz/server",
+    "check:supabase": "node scripts/check-supabase.mjs",
+    "check:public-config": "node scripts/check-public-config.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.108.2",
     "@vitejs/plugin-react": "^4.4.1",
     "autoprefixer": "^10.4.20",
-    "framer-motion": "^12.16.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "lucide-react": "^0.511.0",
     "postcss": "^8.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.2",
+    "sanitize-html": "^2.19.0",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^5.0.6",
     "@types/react": "^19.1.6",
-    "@types/react-dom": "^19.1.5"
+    "@types/react-dom": "^19.1.5",
+    "@types/sanitize-html": "^2.16.2",
+    "prettier": "^3.10.3"
   }
 }

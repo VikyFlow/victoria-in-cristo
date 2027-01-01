@@ -10,14 +10,17 @@ export const backendAdapters: BackendAdapter[] = [
   },
   {
     name: "supabase",
-    description: "Ready path for Postgres tables, auth roles, row level security and image storage.",
+    description:
+      "Ready path for Postgres tables, auth roles, row level security and image storage.",
   },
   {
     name: "firebase",
-    description: "Ready path for Firestore collections, Firebase Auth and Cloud Storage.",
+    description:
+      "Ready path for Firestore collections, Firebase Auth and Cloud Storage.",
   },
   {
     name: "headless-cms",
-    description: "Ready path for editorial workflows in tools like Sanity, Strapi or Contentful.",
+    description:
+      "Ready path for editorial workflows in tools like Sanity, Strapi or Contentful.",
   },
 ];

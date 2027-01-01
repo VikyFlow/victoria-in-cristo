@@ -1,4 +1,9 @@
-import type { BibleBook, BibleChapter, BibleVerse, VerseNote } from "../types/content";
+import type {
+  BibleBook,
+  BibleChapter,
+  BibleVerse,
+  VerseNote,
+} from "../types/content";
 
 export interface BibleImportPayload {
   books: BibleBook[];
@@ -23,7 +28,14 @@ export function parseAuthorizedBibleCsv(raw: string): BibleVerse[] {
     .split(/\r?\n/)
     .slice(1)
     .map((line, index) => {
-      const [bookId, chapterNumber, verseNumber, text, translation = "custom", themes = ""] = line.split(",");
+      const [
+        bookId,
+        chapterNumber,
+        verseNumber,
+        text,
+        translation = "custom",
+        themes = "",
+      ] = line.split(",");
       return {
         id: `${bookId}-${chapterNumber}-${verseNumber}-${index}`,
         bookId,
@@ -32,8 +44,14 @@ export function parseAuthorizedBibleCsv(raw: string): BibleVerse[] {
         verseNumber: Number(verseNumber),
         text,
         translation,
-        themes: themes.split("|").map((theme) => theme.trim()).filter(Boolean),
+        themes: themes
+          .split("|")
+          .map((theme) => theme.trim())
+          .filter(Boolean),
       };
     })
-    .filter((verse) => verse.bookId && verse.chapterNumber && verse.verseNumber && verse.text);
+    .filter(
+      (verse) =>
+        verse.bookId && verse.chapterNumber && verse.verseNumber && verse.text,
+    );
 }

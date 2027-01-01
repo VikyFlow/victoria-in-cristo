@@ -1,13 +1,29 @@
-import type { BibleBook, BibleChapter, BibleVerse, ReadingPlan, VerseNote } from "../types/content";
+import type {
+  BibleBook,
+  BibleChapter,
+  BibleVerse,
+  ReadingPlan,
+  VerseNote,
+} from "../types/content";
 
-function book(id: string, name: string, testament: "old" | "new", order: number, chapterCount: number): BibleBook {
+function book(
+  id: string,
+  name: string,
+  testament: "old" | "new",
+  order: number,
+  chapterCount: number,
+): BibleBook {
   return {
     id,
     name,
     testament,
     order,
     chapterCount,
-    slug: name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-"),
+    slug: name
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, "-"),
     description: "",
     author: "",
     historicalContext: "",
@@ -94,61 +110,389 @@ export const bibleBooks: BibleBook[] = [
 ];
 
 export const bibleChapters: BibleChapter[] = [
-  { id: "gen-1", bookId: "gen", chapterNumber: 1, summary: "Dio crea il mondo ordinato, buono e abitabile.", verseCount: 31 },
-  { id: "gen-12", bookId: "gen", chapterNumber: 12, summary: "Dio chiama Abramo e promette benedizione per tutte le famiglie della terra.", verseCount: 20 },
-  { id: "psa-23", bookId: "psa", chapterNumber: 23, summary: "Il Signore e pastore, guida, ristoro e presenza anche nella valle.", verseCount: 6 },
-  { id: "psa-46", bookId: "psa", chapterNumber: 46, summary: "Dio e rifugio quando il mondo sembra tremare.", verseCount: 11 },
-  { id: "isa-41", bookId: "isa", chapterNumber: 41, summary: "Dio consola il suo popolo e dice di non temere.", verseCount: 29 },
-  { id: "mat-6", bookId: "mat", chapterNumber: 6, summary: "Gesu insegna preghiera, fiducia e priorita del Regno.", verseCount: 34 },
-  { id: "jhn-1", bookId: "jhn", chapterNumber: 1, summary: "La Parola eterna si fa carne e rivela Dio.", verseCount: 51 },
-  { id: "jhn-3", bookId: "jhn", chapterNumber: 3, summary: "Gesu parla di nuova nascita, amore di Dio e vita eterna.", verseCount: 36 },
+  {
+    id: "gen-1",
+    bookId: "gen",
+    chapterNumber: 1,
+    summary: "Dio crea il mondo ordinato, buono e abitabile.",
+    verseCount: 31,
+  },
+  {
+    id: "gen-12",
+    bookId: "gen",
+    chapterNumber: 12,
+    summary:
+      "Dio chiama Abramo e promette benedizione per tutte le famiglie della terra.",
+    verseCount: 20,
+  },
+  {
+    id: "psa-23",
+    bookId: "psa",
+    chapterNumber: 23,
+    summary:
+      "Il Signore e pastore, guida, ristoro e presenza anche nella valle.",
+    verseCount: 6,
+  },
+  {
+    id: "psa-46",
+    bookId: "psa",
+    chapterNumber: 46,
+    summary: "Dio e rifugio quando il mondo sembra tremare.",
+    verseCount: 11,
+  },
+  {
+    id: "isa-41",
+    bookId: "isa",
+    chapterNumber: 41,
+    summary: "Dio consola il suo popolo e dice di non temere.",
+    verseCount: 29,
+  },
+  {
+    id: "mat-6",
+    bookId: "mat",
+    chapterNumber: 6,
+    summary: "Gesu insegna preghiera, fiducia e priorita del Regno.",
+    verseCount: 34,
+  },
+  {
+    id: "jhn-1",
+    bookId: "jhn",
+    chapterNumber: 1,
+    summary: "La Parola eterna si fa carne e rivela Dio.",
+    verseCount: 51,
+  },
+  {
+    id: "jhn-3",
+    bookId: "jhn",
+    chapterNumber: 3,
+    summary: "Gesu parla di nuova nascita, amore di Dio e vita eterna.",
+    verseCount: 36,
+  },
 ];
 
 export const bibleVerses: BibleVerse[] = [
-  { id: "gen-1-1", bookId: "gen", chapterId: "gen-1", chapterNumber: 1, verseNumber: 1, text: "Nel principio Iddio creo il cielo e la terra.", translation: "Diodati storica/public domain", themes: ["creazione", "identita", "inizio"] },
-  { id: "gen-1-2", bookId: "gen", chapterId: "gen-1", chapterNumber: 1, verseNumber: 2, text: "E la terra era informe e vuota, e le tenebre erano sopra la faccia dell'abisso.", translation: "Diodati storica/public domain", themes: ["caos", "creazione"] },
-  { id: "gen-1-3", bookId: "gen", chapterId: "gen-1", chapterNumber: 1, verseNumber: 3, text: "E Iddio disse: Sia la luce. E la luce fu.", translation: "Diodati storica/public domain", themes: ["luce", "speranza"] },
-  { id: "gen-12-1", bookId: "gen", chapterId: "gen-12", chapterNumber: 12, verseNumber: 1, text: "Or il Signore disse ad Abramo: Vattene dal tuo paese, e dal tuo parentado.", translation: "Diodati storica/public domain", themes: ["chiamata", "fede", "scopo"] },
-  { id: "gen-12-3", bookId: "gen", chapterId: "gen-12", chapterNumber: 12, verseNumber: 3, text: "E saranno benedette in te tutte le famiglie della terra.", translation: "Diodati storica/public domain", themes: ["promessa", "vangelo", "benedizione"] },
-  { id: "psa-23-1", bookId: "psa", chapterId: "psa-23", chapterNumber: 23, verseNumber: 1, text: "Il Signore e il mio pastore; nulla mi manchera.", translation: "Diodati storica/public domain", themes: ["pace", "cura", "fiducia"] },
-  { id: "psa-23-2", bookId: "psa", chapterId: "psa-23", chapterNumber: 23, verseNumber: 2, text: "Egli mi fa giacere in paschi erbosi; mi guida lungo acque chete.", translation: "Public domain demo", themes: ["pace", "riposo"] },
-  { id: "psa-23-3", bookId: "psa", chapterId: "psa-23", chapterNumber: 23, verseNumber: 3, text: "Egli mi ristora l'anima; mi conduce per sentieri di giustizia, per amor del suo nome.", translation: "Public domain demo", themes: ["guida", "cura"] },
-  { id: "psa-23-4", bookId: "psa", chapterId: "psa-23", chapterNumber: 23, verseNumber: 4, text: "Avvegnache io camminassi nella valle dell'ombra della morte, non temerei male alcuno.", translation: "Diodati storica/public domain", themes: ["paura", "pace", "presenza"] },
-  { id: "psa-23-5", bookId: "psa", chapterId: "psa-23", chapterNumber: 23, verseNumber: 5, text: "Tu apparecchi davanti a me la mensa al cospetto de' miei nemici; tu ungi il mio capo con olio; la mia coppa trabocca.", translation: "Public domain demo", themes: ["protezione", "benedizione"] },
-  { id: "psa-23-6", bookId: "psa", chapterId: "psa-23", chapterNumber: 23, verseNumber: 6, text: "Certo beni e benignita m'accompagneranno tutti i giorni della mia vita; ed io abitero nella casa del Signore per lunghi giorni.", translation: "Public domain demo", themes: ["speranza", "casa"] },
-  { id: "psa-46-1", bookId: "psa", chapterId: "psa-46", chapterNumber: 46, verseNumber: 1, text: "Iddio e il nostro ricetto e la nostra forza, un aiuto sempre pronto nelle distrette.", translation: "Diodati storica/public domain", themes: ["ansia", "forza", "rifugio"] },
-  { id: "isa-41-10", bookId: "isa", chapterId: "isa-41", chapterNumber: 41, verseNumber: 10, text: "Non temere; perciocche io son teco; non ismarriti; perciocche io sono il tuo Dio.", translation: "Diodati storica/public domain", themes: ["paura", "speranza", "consolazione"] },
-  { id: "mat-6-9", bookId: "mat", chapterId: "mat-6", chapterNumber: 6, verseNumber: 9, text: "Voi adunque pregate cosi: Padre nostro, che sei ne' cieli, sia santificato il tuo nome.", translation: "Diodati storica/public domain", themes: ["preghiera", "Padre", "fede"] },
-  { id: "jhn-1-14", bookId: "jhn", chapterId: "jhn-1", chapterNumber: 1, verseNumber: 14, text: "E la Parola e stata fatta carne, ed ha abitato per un tempo fra noi.", translation: "Diodati storica/public domain", themes: ["Gesu", "incarnazione", "vangelo"] },
-  { id: "jhn-3-16", bookId: "jhn", chapterId: "jhn-3", chapterNumber: 3, verseNumber: 16, text: "Perciocche Iddio ha tanto amato il mondo, ch'egli ha dato il suo unigenito Figliuolo.", translation: "Diodati storica/public domain", themes: ["amore", "fede", "salvezza"] },
+  {
+    id: "gen-1-1",
+    bookId: "gen",
+    chapterId: "gen-1",
+    chapterNumber: 1,
+    verseNumber: 1,
+    text: "Nel principio Iddio creo il cielo e la terra.",
+    translation: "Diodati storica/public domain",
+    themes: ["creazione", "identita", "inizio"],
+  },
+  {
+    id: "gen-1-2",
+    bookId: "gen",
+    chapterId: "gen-1",
+    chapterNumber: 1,
+    verseNumber: 2,
+    text: "E la terra era informe e vuota, e le tenebre erano sopra la faccia dell'abisso.",
+    translation: "Diodati storica/public domain",
+    themes: ["caos", "creazione"],
+  },
+  {
+    id: "gen-1-3",
+    bookId: "gen",
+    chapterId: "gen-1",
+    chapterNumber: 1,
+    verseNumber: 3,
+    text: "E Iddio disse: Sia la luce. E la luce fu.",
+    translation: "Diodati storica/public domain",
+    themes: ["luce", "speranza"],
+  },
+  {
+    id: "gen-12-1",
+    bookId: "gen",
+    chapterId: "gen-12",
+    chapterNumber: 12,
+    verseNumber: 1,
+    text: "Or il Signore disse ad Abramo: Vattene dal tuo paese, e dal tuo parentado.",
+    translation: "Diodati storica/public domain",
+    themes: ["chiamata", "fede", "scopo"],
+  },
+  {
+    id: "gen-12-3",
+    bookId: "gen",
+    chapterId: "gen-12",
+    chapterNumber: 12,
+    verseNumber: 3,
+    text: "E saranno benedette in te tutte le famiglie della terra.",
+    translation: "Diodati storica/public domain",
+    themes: ["promessa", "vangelo", "benedizione"],
+  },
+  {
+    id: "psa-23-1",
+    bookId: "psa",
+    chapterId: "psa-23",
+    chapterNumber: 23,
+    verseNumber: 1,
+    text: "Il Signore e il mio pastore; nulla mi manchera.",
+    translation: "Diodati storica/public domain",
+    themes: ["pace", "cura", "fiducia"],
+  },
+  {
+    id: "psa-23-2",
+    bookId: "psa",
+    chapterId: "psa-23",
+    chapterNumber: 23,
+    verseNumber: 2,
+    text: "Egli mi fa giacere in paschi erbosi; mi guida lungo acque chete.",
+    translation: "Public domain demo",
+    themes: ["pace", "riposo"],
+  },
+  {
+    id: "psa-23-3",
+    bookId: "psa",
+    chapterId: "psa-23",
+    chapterNumber: 23,
+    verseNumber: 3,
+    text: "Egli mi ristora l'anima; mi conduce per sentieri di giustizia, per amor del suo nome.",
+    translation: "Public domain demo",
+    themes: ["guida", "cura"],
+  },
+  {
+    id: "psa-23-4",
+    bookId: "psa",
+    chapterId: "psa-23",
+    chapterNumber: 23,
+    verseNumber: 4,
+    text: "Avvegnache io camminassi nella valle dell'ombra della morte, non temerei male alcuno.",
+    translation: "Diodati storica/public domain",
+    themes: ["paura", "pace", "presenza"],
+  },
+  {
+    id: "psa-23-5",
+    bookId: "psa",
+    chapterId: "psa-23",
+    chapterNumber: 23,
+    verseNumber: 5,
+    text: "Tu apparecchi davanti a me la mensa al cospetto de' miei nemici; tu ungi il mio capo con olio; la mia coppa trabocca.",
+    translation: "Public domain demo",
+    themes: ["protezione", "benedizione"],
+  },
+  {
+    id: "psa-23-6",
+    bookId: "psa",
+    chapterId: "psa-23",
+    chapterNumber: 23,
+    verseNumber: 6,
+    text: "Certo beni e benignita m'accompagneranno tutti i giorni della mia vita; ed io abitero nella casa del Signore per lunghi giorni.",
+    translation: "Public domain demo",
+    themes: ["speranza", "casa"],
+  },
+  {
+    id: "psa-46-1",
+    bookId: "psa",
+    chapterId: "psa-46",
+    chapterNumber: 46,
+    verseNumber: 1,
+    text: "Iddio e il nostro ricetto e la nostra forza, un aiuto sempre pronto nelle distrette.",
+    translation: "Diodati storica/public domain",
+    themes: ["ansia", "forza", "rifugio"],
+  },
+  {
+    id: "isa-41-10",
+    bookId: "isa",
+    chapterId: "isa-41",
+    chapterNumber: 41,
+    verseNumber: 10,
+    text: "Non temere; perciocche io son teco; non ismarriti; perciocche io sono il tuo Dio.",
+    translation: "Diodati storica/public domain",
+    themes: ["paura", "speranza", "consolazione"],
+  },
+  {
+    id: "mat-6-9",
+    bookId: "mat",
+    chapterId: "mat-6",
+    chapterNumber: 6,
+    verseNumber: 9,
+    text: "Voi adunque pregate cosi: Padre nostro, che sei ne' cieli, sia santificato il tuo nome.",
+    translation: "Diodati storica/public domain",
+    themes: ["preghiera", "Padre", "fede"],
+  },
+  {
+    id: "jhn-1-14",
+    bookId: "jhn",
+    chapterId: "jhn-1",
+    chapterNumber: 1,
+    verseNumber: 14,
+    text: "E la Parola e stata fatta carne, ed ha abitato per un tempo fra noi.",
+    translation: "Diodati storica/public domain",
+    themes: ["Gesu", "incarnazione", "vangelo"],
+  },
+  {
+    id: "jhn-3-16",
+    bookId: "jhn",
+    chapterId: "jhn-3",
+    chapterNumber: 3,
+    verseNumber: 16,
+    text: "Perciocche Iddio ha tanto amato il mondo, ch'egli ha dato il suo unigenito Figliuolo.",
+    translation: "Diodati storica/public domain",
+    themes: ["amore", "fede", "salvezza"],
+  },
 ];
 
 export const verseNotes: VerseNote[] = [
-  { id: "note-jhn-3-16", verseId: "jhn-3-16", explanation: "Gesu presenta l'amore di Dio come dono, non come premio per chi e gia a posto.", practicalApplication: "Quando ti chiedi se Dio ti ama, parti da cio che Dio ha dato in Cristo.", prayer: "Dio, aiutami a ricevere il tuo amore senza ridurlo a teoria.", relatedArticles: ["a3", "a1"], relatedVideos: ["y6"] },
-  { id: "note-psa-23-1", verseId: "psa-23-1", explanation: "Dio non e descritto come controllore distante, ma come pastore che guida e cura.", practicalApplication: "Nomina una zona della tua vita in cui hai bisogno di guida, non solo di forza.", prayer: "Signore, guidami oggi con pazienza e fiducia.", relatedArticles: ["a2"], relatedVideos: ["y2"] },
-  { id: "note-isa-41-10", verseId: "isa-41-10", explanation: "Il motivo per non temere non e l'assenza di problemi, ma la presenza di Dio.", practicalApplication: "Scrivi la paura piu grande e accanto scrivi: Dio e con me qui.", prayer: "Padre, rendi piu reale la tua presenza della mia paura.", relatedArticles: ["a2"], relatedVideos: ["y2"] },
-  { id: "note-gen-1-1", verseId: "gen-1-1", explanation: "La Bibbia si apre con Dio come origine, senso e autore di cio che esiste.", practicalApplication: "Chiediti: se Dio e l'inizio, cosa cambia nel modo in cui guardo la mia giornata?", prayer: "Creatore, aiutami a vedere la mia vita come parte della tua storia.", relatedArticles: ["a1"], relatedVideos: ["y1"] },
+  {
+    id: "note-jhn-3-16",
+    verseId: "jhn-3-16",
+    explanation:
+      "Gesu presenta l'amore di Dio come dono, non come premio per chi e gia a posto.",
+    practicalApplication:
+      "Quando ti chiedi se Dio ti ama, parti da cio che Dio ha dato in Cristo.",
+    prayer: "Dio, aiutami a ricevere il tuo amore senza ridurlo a teoria.",
+    relatedArticles: ["a3", "a1"],
+    relatedVideos: ["y6"],
+  },
+  {
+    id: "note-psa-23-1",
+    verseId: "psa-23-1",
+    explanation:
+      "Dio non e descritto come controllore distante, ma come pastore che guida e cura.",
+    practicalApplication:
+      "Nomina una zona della tua vita in cui hai bisogno di guida, non solo di forza.",
+    prayer: "Signore, guidami oggi con pazienza e fiducia.",
+    relatedArticles: ["a2"],
+    relatedVideos: ["y2"],
+  },
+  {
+    id: "note-isa-41-10",
+    verseId: "isa-41-10",
+    explanation:
+      "Il motivo per non temere non e l'assenza di problemi, ma la presenza di Dio.",
+    practicalApplication:
+      "Scrivi la paura piu grande e accanto scrivi: Dio e con me qui.",
+    prayer: "Padre, rendi piu reale la tua presenza della mia paura.",
+    relatedArticles: ["a2"],
+    relatedVideos: ["y2"],
+  },
+  {
+    id: "note-gen-1-1",
+    verseId: "gen-1-1",
+    explanation:
+      "La Bibbia si apre con Dio come origine, senso e autore di cio che esiste.",
+    practicalApplication:
+      "Chiediti: se Dio e l'inizio, cosa cambia nel modo in cui guardo la mia giornata?",
+    prayer:
+      "Creatore, aiutami a vedere la mia vita come parte della tua storia.",
+    relatedArticles: ["a1"],
+    relatedVideos: ["y1"],
+  },
 ];
 
 export const readingPlans: ReadingPlan[] = [
-  { id: "rp1", title: "7 giorni per trovare pace", slug: "7-giorni-pace", description: "Versetti brevi per attraversare ansia, paura e pensieri pesanti.", theme: "pace", durationDays: 7, days: [
-    { day: 1, title: "Dio e rifugio", reference: "Salmo 46:1", reflection: "La pace inizia portando il caos davanti a Dio." },
-    { day: 2, title: "Non temere", reference: "Isaia 41:10", reflection: "La presenza di Dio non cancella la realta, ma cambia il modo di abitarla." },
-  ] },
-  { id: "rp2", title: "7 giorni per capire chi sei in Cristo", slug: "7-giorni-identita-cristo", description: "Un percorso per identita, valore e grazia.", theme: "identita", durationDays: 7, days: [
-    { day: 1, title: "Creato da Dio", reference: "Genesi 1:1", reflection: "La tua storia comincia con un Creatore, non con una prestazione." },
-    { day: 2, title: "Amato da Dio", reference: "Giovanni 3:16", reflection: "L'amore di Dio e iniziativa, dono e chiamata." },
-  ] },
-  { id: "rp3", title: "14 giorni per conoscere Gesu", slug: "14-giorni-conoscere-gesu", description: "Passi essenziali nei Vangeli per incontrare Gesu.", theme: "Gesu", durationDays: 14, days: [
-    { day: 1, title: "La Parola fatta carne", reference: "Giovanni 1:14", reflection: "Dio si fa vicino in Gesu." },
-    { day: 2, title: "Il dono di Dio", reference: "Giovanni 3:16", reflection: "La salvezza nasce dall'amore." },
-  ] },
-  { id: "rp4", title: "30 giorni per iniziare la Bibbia", slug: "30-giorni-iniziare-bibbia", description: "Una rotta essenziale da Genesi ai Vangeli.", theme: "inizio", durationDays: 30, days: [
-    { day: 1, title: "Il principio", reference: "Genesi 1:1", reflection: "Tutto inizia con Dio." },
-    { day: 2, title: "La promessa", reference: "Genesi 12:3", reflection: "Dio costruisce benedizione dentro una famiglia." },
-  ] },
-  { id: "rp5", title: "Salmi per momenti difficili", slug: "salmi-momenti-difficili", description: "Preghiere bibliche per dolore, paura, pace e speranza.", theme: "salmi", durationDays: 10, days: [
-    { day: 1, title: "Il pastore", reference: "Salmo 23:1", reflection: "Dio guida anche quando ti senti fragile." },
-    { day: 2, title: "La valle", reference: "Salmo 23:4", reflection: "La presenza di Dio attraversa la valle con te." },
-  ] },
+  {
+    id: "rp1",
+    title: "7 giorni per trovare pace",
+    slug: "7-giorni-pace",
+    description:
+      "Versetti brevi per attraversare ansia, paura e pensieri pesanti.",
+    theme: "pace",
+    durationDays: 7,
+    days: [
+      {
+        day: 1,
+        title: "Dio e rifugio",
+        reference: "Salmo 46:1",
+        reflection: "La pace inizia portando il caos davanti a Dio.",
+      },
+      {
+        day: 2,
+        title: "Non temere",
+        reference: "Isaia 41:10",
+        reflection:
+          "La presenza di Dio non cancella la realta, ma cambia il modo di abitarla.",
+      },
+    ],
+  },
+  {
+    id: "rp2",
+    title: "7 giorni per capire chi sei in Cristo",
+    slug: "7-giorni-identita-cristo",
+    description: "Un percorso per identita, valore e grazia.",
+    theme: "identita",
+    durationDays: 7,
+    days: [
+      {
+        day: 1,
+        title: "Creato da Dio",
+        reference: "Genesi 1:1",
+        reflection:
+          "La tua storia comincia con un Creatore, non con una prestazione.",
+      },
+      {
+        day: 2,
+        title: "Amato da Dio",
+        reference: "Giovanni 3:16",
+        reflection: "L'amore di Dio e iniziativa, dono e chiamata.",
+      },
+    ],
+  },
+  {
+    id: "rp3",
+    title: "14 giorni per conoscere Gesu",
+    slug: "14-giorni-conoscere-gesu",
+    description: "Passi essenziali nei Vangeli per incontrare Gesu.",
+    theme: "Gesu",
+    durationDays: 14,
+    days: [
+      {
+        day: 1,
+        title: "La Parola fatta carne",
+        reference: "Giovanni 1:14",
+        reflection: "Dio si fa vicino in Gesu.",
+      },
+      {
+        day: 2,
+        title: "Il dono di Dio",
+        reference: "Giovanni 3:16",
+        reflection: "La salvezza nasce dall'amore.",
+      },
+    ],
+  },
+  {
+    id: "rp4",
+    title: "30 giorni per iniziare la Bibbia",
+    slug: "30-giorni-iniziare-bibbia",
+    description: "Una rotta essenziale da Genesi ai Vangeli.",
+    theme: "inizio",
+    durationDays: 30,
+    days: [
+      {
+        day: 1,
+        title: "Il principio",
+        reference: "Genesi 1:1",
+        reflection: "Tutto inizia con Dio.",
+      },
+      {
+        day: 2,
+        title: "La promessa",
+        reference: "Genesi 12:3",
+        reflection: "Dio costruisce benedizione dentro una famiglia.",
+      },
+    ],
+  },
+  {
+    id: "rp5",
+    title: "Salmi per momenti difficili",
+    slug: "salmi-momenti-difficili",
+    description: "Preghiere bibliche per dolore, paura, pace e speranza.",
+    theme: "salmi",
+    durationDays: 10,
+    days: [
+      {
+        day: 1,
+        title: "Il pastore",
+        reference: "Salmo 23:1",
+        reflection: "Dio guida anche quando ti senti fragile.",
+      },
+      {
+        day: 2,
+        title: "La valle",
+        reference: "Salmo 23:4",
+        reflection: "La presenza di Dio attraversa la valle con te.",
+      },
+    ],
+  },
 ];

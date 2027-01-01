@@ -140,7 +140,9 @@ export interface Database {
           lessons?: { id: string; title: string; duration: string }[];
           created_at?: string;
         };
-        Update: Partial<Database["public"]["Tables"]["learning_paths"]["Insert"]>;
+        Update: Partial<
+          Database["public"]["Tables"]["learning_paths"]["Insert"]
+        >;
       };
       newsletter_subscribers: {
         Row: {
@@ -157,7 +159,9 @@ export interface Database {
           consent?: boolean;
           created_at?: string;
         };
-        Update: Partial<Database["public"]["Tables"]["newsletter_subscribers"]["Insert"]>;
+        Update: Partial<
+          Database["public"]["Tables"]["newsletter_subscribers"]["Insert"]
+        >;
       };
       bible_books: {
         Row: {
@@ -252,7 +256,9 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
-        Update: Partial<Database["public"]["Tables"]["user_bible_states"]["Insert"]>;
+        Update: Partial<
+          Database["public"]["Tables"]["user_bible_states"]["Insert"]
+        >;
       };
     };
     Views: {};

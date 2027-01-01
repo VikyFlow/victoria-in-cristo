@@ -1,6 +1,7 @@
-import { supabase } from "../lib/supabaseClient";
+import { supabase, isBackendConfigured } from "../lib/supabaseClient";
+import { authenticationMessage } from "../lib/authErrors";
 import { contentService as localService } from "./contentService";
-import { readStorage, writeStorage } from "./storage";
+import { writeStorage } from "./storage";
 import type {
   Article,
   Feeling,
@@ -9,18 +10,16 @@ import type {
   LearningPath,
   NewsletterSubscriber,
 } from "../types/content";
-import { articles as mockArticles, users as mockUsers, feelings as mockFeelings } from "../data/mockData";
+import { feelings as mockFeelings } from "../data/mockData";
 
 // ------------------------------------------------------------------
 // Se Supabase non è configurato usa localStorage come fallback
 // ------------------------------------------------------------------
-const isConfigured = () =>
-  Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
+const isConfigured = () => isBackendConfigured;
 
 // ------------------------------------------------------------------
 // UTILS
 // ------------------------------------------------------------------
-const usersKey = "nsqpc_users";
 const sessionKey = "nsqpc_session";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -29,25 +28,28 @@ type Row = Record<string, any>;
 export const supabaseService = {
   // ======================== AUTH ========================
   async login(email: string, password: string): Promise<User | null> {
-    if (!isConfigured()) {
-      const users = readStorage<User[]>(usersKey, mockUsers);
-      const found = users.find((u) => u.email === email && u.password === password);
-      if (!found) return null;
-      writeStorage(sessionKey, found.id);
-      return found;
-    }
+    if (!isConfigured())
+      throw new Error("Accesso disponibile solo con Supabase configurato.");
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error || !data.user) return null;
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) throw new Error(authenticationMessage(error));
+    if (!data.user) return null;
 
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from("users")
       .select("*")
       .eq("id", data.user.id)
       .single();
 
+    if (profileError && profileError.code !== "PGRST116")
+      throw new Error(
+        "Il profilo non è disponibile. Verifica la configurazione del database prima di continuare.",
+      );
     if (!profile) {
-      const { data: newProfile } = await supabase
+      const { data: newProfile, error: createProfileError } = await supabase
         .from("users")
         .insert([
           {
@@ -60,59 +62,49 @@ export const supabaseService = {
         .select()
         .single();
 
-      return newProfile ? mapUserFromDB(newProfile) : null;
+      if (createProfileError || !newProfile)
+        throw new Error(
+          "Accesso riuscito, ma il profilo non è disponibile. Verifica le migrazioni e i permessi del database.",
+        );
+      return mapUserFromDB(newProfile);
     }
 
     return mapUserFromDB(profile);
   },
 
-  async register(name: string, email: string, password: string): Promise<User | null> {
-    if (!isConfigured()) {
-      const users = readStorage<User[]>(usersKey, mockUsers);
-      if (users.some((u) => u.email === email)) return null;
-      const created: User = {
-        id: crypto.randomUUID(),
-        name,
-        email,
-        password,
-        role: "user",
-        favoriteArticleIds: [],
-        favoriteVerseIds: [],
-        favoriteVideoIds: [],
-        startedPathIds: [],
-        newsletter: false,
-      };
-      writeStorage(usersKey, [created, ...users]);
-      writeStorage(sessionKey, created.id);
-      return created;
-    }
+  async register(
+    name: string,
+    email: string,
+    password: string,
+  ): Promise<User | null> {
+    if (!isConfigured())
+      throw new Error(
+        "Registrazione disponibile solo con Supabase configurato.",
+      );
 
-    const { data, error } = await supabase.auth.signUp({ email, password });
-    if (error || !data.user) return null;
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { name } },
+    });
+    if (error) throw new Error(authenticationMessage(error));
+    if (!data.user) return null;
 
-    const { data: profile } = await supabase
+    if (!data.session)
+      throw new Error(
+        "Controlla la tua email e conferma l’account prima di accedere.",
+      );
+    const { data: profile, error: profileError } = await supabase
       .from("users")
-      .insert([
-        {
-          id: data.user.id,
-          name,
-          email,
-          role: "user",
-        },
-      ])
-      .select()
+      .select("*")
+      .eq("id", data.user.id)
       .single();
-
-    return profile ? mapUserFromDB(profile) : null;
+    if (profileError) throw profileError;
+    return mapUserFromDB(profile);
   },
 
   async getSession(): Promise<User | null> {
-    if (!isConfigured()) {
-      const sessionId = readStorage<string | null>(sessionKey, null);
-      if (!sessionId) return null;
-      const users = readStorage<User[]>(usersKey, mockUsers);
-      return users.find((u) => u.id === sessionId) ?? null;
-    }
+    if (!isConfigured()) return null;
 
     const { data } = await supabase.auth.getSession();
     if (!data.session) return null;
@@ -135,27 +127,21 @@ export const supabaseService = {
   },
 
   async updateUser(user: User): Promise<User> {
-    if (!isConfigured()) {
-      const users = readStorage<User[]>(usersKey, mockUsers);
-      const next = users.map((u) => (u.id === user.id ? user : u));
-      writeStorage(usersKey, next);
-      return user;
-    }
+    if (!isConfigured()) throw new Error("Database non configurato.");
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("users")
       .update(mapUserForDB(user))
       .eq("id", user.id)
       .select()
       .single();
 
-    return data ? mapUserFromDB(data) : user;
+    if (error) throw error;
+    return mapUserFromDB(data);
   },
 
   async getAllUsers(): Promise<User[]> {
-    if (!isConfigured()) {
-      return readStorage<User[]>(usersKey, mockUsers);
-    }
+    if (!isConfigured()) return [];
 
     const { data } = await supabase.from("users").select("*");
     return (data ?? []).map(mapUserFromDB);
@@ -165,68 +151,68 @@ export const supabaseService = {
   async getArticles(): Promise<Article[]> {
     if (!isConfigured()) return localService.getArticles();
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("articles")
       .select("*")
       .order("published_at", { ascending: false });
 
+    if (error) throw error;
     return (data ?? []).map(mapArticleFromDB);
   },
 
   async getPublishedArticles(): Promise<Article[]> {
     if (!isConfigured()) return localService.getPublishedArticles();
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("articles")
       .select("*")
       .eq("status", "published")
+      .lte("published_at", new Date().toISOString())
       .order("published_at", { ascending: false });
 
+    if (error) throw error;
     return (data ?? []).map(mapArticleFromDB);
   },
 
   async getArticleBySlug(slug: string): Promise<Article | undefined> {
     if (!isConfigured()) return localService.getArticleBySlug(slug);
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("articles")
       .select("*")
+      .eq("status", "published")
+      .lte("published_at", new Date().toISOString())
       .eq("slug", slug)
       .single();
 
+    if (error && error.code !== "PGRST116") throw error;
     return data ? mapArticleFromDB(data) : undefined;
   },
 
   async saveArticle(article: Article): Promise<Article> {
     if (!isConfigured()) return localService.saveArticle(article);
 
-    const exists = await supabase
+    if (
+      !article.title.trim() ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug)
+    )
+      throw new Error("Titolo e slug valido sono obbligatori.");
+    const { data, error } = await supabase
       .from("articles")
-      .select("id")
-      .eq("id", article.id)
-      .single();
-
-    if (exists.data) {
-      const { data } = await supabase
-        .from("articles")
-        .update(mapArticleForDB(article))
-        .eq("id", article.id)
-        .select()
-        .single();
-      return data ? mapArticleFromDB(data) : article;
-    }
-
-    const { data } = await supabase
-      .from("articles")
-      .insert([mapArticleForDB(article)])
+      .upsert({ id: article.id, ...mapArticleForDB(article) })
       .select()
       .single();
-    return data ? mapArticleFromDB(data) : article;
+    if (error) throw error;
+    return mapArticleFromDB(data);
   },
 
   async deleteArticle(id: string) {
     if (!isConfigured()) return localService.deleteArticle(id);
-    await supabase.from("articles").delete().eq("id", id);
+    const { error } = await supabase
+      .from("articles")
+      .update({ status: "archived" })
+      .eq("id", id);
+    if (error) throw error;
   },
 
   // ======================== FEELINGS ========================
@@ -238,10 +224,16 @@ export const supabaseService = {
   },
 
   // ======================== VIDEO ========================
-  async getVideos(): Promise<Video[]> {
+  async getVideos(includeUnpublished = false): Promise<Video[]> {
     if (!isConfigured()) return localService.getVideos();
 
-    const { data } = await supabase.from("videos").select("*");
+    let query = supabase
+      .from("videos")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (!includeUnpublished) query = query.eq("status", "published");
+    const { data, error } = await query;
+    if (error) throw error;
     return (data ?? []).map(mapVideoFromDB);
   },
 
@@ -257,29 +249,56 @@ export const supabaseService = {
   async getSubscribers(): Promise<NewsletterSubscriber[]> {
     if (!isConfigured()) return localService.getSubscribers();
 
-    const { data } = await supabase.from("newsletter_subscribers").select("*");
+    const { data, error } = await supabase
+      .from("newsletter_subscribers")
+      .select("*");
+    if (error) throw error;
     return (data ?? []).map(mapSubscriberFromDB);
   },
 
-  async subscribe(name: string, email: string, consent: boolean): Promise<NewsletterSubscriber> {
-    if (!isConfigured()) return localService.subscribe(name, email, consent);
-
-    const { data } = await supabase
-      .from("newsletter_subscribers")
-      .insert([{ name, email, consent }])
-      .select()
-      .single();
-
-    return data ? mapSubscriberFromDB(data) : { id: "", name, email, consent, createdAt: "" };
+  async subscribe(
+    name: string,
+    email: string,
+    consent: boolean,
+  ): Promise<NewsletterSubscriber> {
+    if (!consent || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      throw new Error("Email e consenso sono obbligatori.");
+    if (!isConfigured())
+      throw new Error("Iscrizioni non disponibili in anteprima.");
+    const response = await fetch("/api/newsletter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, consent }),
+    });
+    const result = await response
+      .json()
+      .catch(() => ({ error: "Servizio non disponibile." }));
+    if (!response.ok)
+      throw new Error(result.error || "Iscrizione non riuscita.");
+    return {
+      id: "",
+      name,
+      email,
+      consent,
+      createdAt: new Date().toISOString(),
+    };
   },
 
   // ======================== STORAGE (immagini) ========================
   async uploadImage(file: File, bucket = "images"): Promise<string | null> {
-    if (!isConfigured()) {
-      return URL.createObjectURL(file);
-    }
+    if (!isConfigured())
+      throw new Error("Upload persistente richiede Supabase.");
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 8 * 1024 * 1024
+    )
+      throw new Error("Scegli JPEG, PNG o WebP fino a 8 MB.");
 
-    const ext = file.name.split(".").pop();
+    const ext = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+    }[file.type];
     const fileName = `${crypto.randomUUID()}.${ext}`;
     const { data, error } = await supabase.storage
       .from(bucket)
@@ -293,7 +312,9 @@ export const supabaseService = {
       return null;
     }
 
-    const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(data.path);
+    const { data: urlData } = supabase.storage
+      .from(bucket)
+      .getPublicUrl(data.path);
     return urlData.publicUrl;
   },
 
@@ -323,7 +344,6 @@ function mapUserForDB(user: User): Row {
   return {
     name: user.name,
     email: user.email,
-    role: user.role,
     favorite_article_ids: user.favoriteArticleIds,
     favorite_verse_ids: user.favoriteVerseIds,
     favorite_video_ids: user.favoriteVideoIds,
@@ -335,6 +355,8 @@ function mapUserForDB(user: User): Row {
 function mapArticleFromDB(row: Row): Article {
   return {
     id: row.id as string,
+    authorName: row.author_name ?? "Victoria in Cristo",
+    coverAlt: row.cover_alt ?? "",
     title: row.title as string,
     slug: row.slug as string,
     seoDescription: (row.seo_description ?? "") as string,
@@ -355,6 +377,8 @@ function mapArticleForDB(article: Article): Row {
   return {
     title: article.title,
     slug: article.slug,
+    author_name: article.authorName || "Victoria in Cristo",
+    cover_alt: article.coverAlt || "",
     seo_description: article.seoDescription,
     category: article.category,
     tags: article.tags,
@@ -364,7 +388,7 @@ function mapArticleForDB(article: Article): Row {
     practical_application: article.practicalApplication,
     prayer: article.prayer,
     status: article.status,
-    published_at: article.publishedAt,
+    published_at: new Date(article.publishedAt).toISOString(),
     reading_time: article.readingTime,
   };
 }
@@ -386,6 +410,15 @@ function mapFeelingFromDB(row: Row): Feeling {
 
 function mapVideoFromDB(row: Row): Video {
   return {
+    publishedAt: row.created_at,
+    source: row.source ?? "recommended",
+    channel: row.channel ?? "",
+    preacher: row.preacher ?? "",
+    reflection: row.reflection ?? "",
+    featured: row.featured ?? false,
+    relatedArticleIds: row.related_article_ids ?? [],
+    playlist: row.playlist ?? "",
+    status: row.status ?? "published",
     id: row.id as string,
     title: row.title as string,
     category: (row.category ?? "") as string,
@@ -403,7 +436,11 @@ function mapPathFromDB(row: Row): LearningPath {
     slug: row.slug as string,
     description: (row.description ?? "") as string,
     coverImage: (row.cover_image ?? "") as string,
-    lessons: (row.lessons ?? []) as { id: string; title: string; duration: string }[],
+    lessons: (row.lessons ?? []) as {
+      id: string;
+      title: string;
+      duration: string;
+    }[],
   };
 }
 

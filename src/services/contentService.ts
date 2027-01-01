@@ -1,5 +1,18 @@
-import { articles, categories, paths, tags, verses, videos } from "../data/mockData";
-import type { Article, LearningPath, NewsletterSubscriber, Verse, Video } from "../types/content";
+import {
+  articles,
+  categories,
+  paths,
+  tags,
+  verses,
+  videos,
+} from "../data/mockData";
+import type {
+  Article,
+  LearningPath,
+  NewsletterSubscriber,
+  Verse,
+  Video,
+} from "../types/content";
 import { readStorage, writeStorage } from "./storage";
 
 const articleKey = "nsqpc_articles";
@@ -10,10 +23,14 @@ export const contentService = {
     return readStorage<Article[]>(articleKey, articles);
   },
   getPublishedArticles(): Article[] {
-    return this.getArticles().filter((article) => article.status === "published");
+    return this.getArticles().filter(
+      (article) =>
+        article.status === "published" &&
+        new Date(article.publishedAt) <= new Date(),
+    );
   },
   getArticleBySlug(slug: string): Article | undefined {
-    return this.getArticles().find((article) => article.slug === slug);
+    return this.getPublishedArticles().find((article) => article.slug === slug);
   },
   saveArticle(article: Article) {
     const existing = this.getArticles();
@@ -24,7 +41,10 @@ export const contentService = {
     return article;
   },
   deleteArticle(id: string) {
-    writeStorage(articleKey, this.getArticles().filter((article) => article.id !== id));
+    writeStorage(
+      articleKey,
+      this.getArticles().filter((article) => article.id !== id),
+    );
   },
   getCategories: () => categories,
   getTags: () => tags,
